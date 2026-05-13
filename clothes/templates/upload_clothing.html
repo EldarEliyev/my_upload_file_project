@@ -1,0 +1,628 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Clothing — LUXE CLOSET{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ─── PAGE HEADER ─── */
+    .page-header {
+        margin-bottom: 4rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+
+    .page-header h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 300;
+        line-height: 1;
+        letter-spacing: 0.05em;
+        color: var(--white);
+    }
+
+    .page-header h1 em {
+        font-style: italic;
+        color: var(--gold);
+    }
+
+    .page-header .subtitle {
+        color: var(--muted);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        font-size: 11px;
+    }
+
+    /* ─── LAYOUT ─── */
+    .layout {
+        display: grid;
+        grid-template-columns: 420px 1fr;
+        gap: 4rem;
+        align-items: start;
+    }
+
+    /* ─── FORM PANEL ─── */
+    .form-panel {
+        position: sticky;
+        top: 84px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 2.5rem;
+    }
+
+    .form-panel-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        font-weight: 400;
+        letter-spacing: 0.1em;
+        color: var(--gold);
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+        text-transform: uppercase;
+    }
+
+    /* ─── FORM FIELDS ─── */
+    .field {
+        margin-bottom: 1.5rem;
+    }
+
+    .field label {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field textarea,
+    .field select {
+        width: 100%;
+        background: var(--deep);
+        border: 1px solid var(--border);
+        color: var(--white);
+        padding: 0.75rem 1rem;
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        -webkit-appearance: none;
+    }
+
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus,
+    .field textarea:focus,
+    .field select:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px var(--gold-dim);
+    }
+
+    .field textarea {
+        resize: vertical;
+        min-height: 90px;
+    }
+
+    .field .error-msg {
+        color: #e74c3c;
+        font-size: 11px;
+        margin-top: 0.35rem;
+        letter-spacing: 0.05em;
+    }
+
+    /* ─── IMAGE UPLOAD ─── */
+    .upload-zone {
+        border: 1px dashed var(--border);
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+        position: relative;
+        background: var(--deep);
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+        border-color: var(--gold);
+        background: var(--gold-dim);
+    }
+
+    .upload-zone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+    }
+
+    .upload-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        display: block;
+        color: var(--gold);
+        opacity: 0.6;
+    }
+
+    .upload-zone p {
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+    }
+
+    .upload-zone strong {
+        color: var(--gold);
+        font-weight: 400;
+    }
+
+    .preview-img {
+        width: 100%;
+        max-height: 180px;
+        object-fit: cover;
+        display: none;
+        margin-top: 1rem;
+        border: 1px solid var(--border);
+    }
+
+    /* ─── SUBMIT BUTTON ─── */
+    .btn-submit {
+        width: 100%;
+        padding: 1rem;
+        background: var(--gold);
+        color: var(--black);
+        border: none;
+        font-family: 'DM Mono', monospace;
+        font-size: 12px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+        margin-top: 1rem;
+        font-weight: 400;
+    }
+
+    .btn-submit:hover {
+        background: var(--gold-light);
+        transform: translateY(-1px);
+    }
+
+    .btn-submit:active { transform: translateY(0); }
+
+    /* ─── CATALOG ─── */
+    .catalog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+    }
+
+    .catalog-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.8rem;
+        font-weight: 300;
+        letter-spacing: 0.08em;
+        color: var(--white);
+    }
+
+    .catalog-count {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.15em;
+    }
+
+    /* ─── GRID ─── */
+    .clothes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.5rem;
+    }
+
+    /* ─── CLOTHING CARD ─── */
+    .cloth-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        transition: transform 0.25s, border-color 0.25s;
+        animation: fadeUp 0.4s ease both;
+    }
+
+    .cloth-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--gold);
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cloth-card:nth-child(1) { animation-delay: 0.05s; }
+    .cloth-card:nth-child(2) { animation-delay: 0.10s; }
+    .cloth-card:nth-child(3) { animation-delay: 0.15s; }
+    .cloth-card:nth-child(4) { animation-delay: 0.20s; }
+    .cloth-card:nth-child(5) { animation-delay: 0.25s; }
+    .cloth-card:nth-child(6) { animation-delay: 0.30s; }
+
+    /* ─── CARD IMAGE ─── */
+    .card-img-wrap {
+        position: relative;
+        aspect-ratio: 3/4;
+        background: var(--deep);
+        overflow: hidden;
+    }
+
+    .card-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .cloth-card:hover .card-img-wrap img {
+        transform: scale(1.04);
+    }
+
+    .no-img {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: var(--border);
+        gap: 0.5rem;
+    }
+
+    .no-img svg {
+        width: 40px;
+        height: 40px;
+        opacity: 0.4;
+    }
+
+    .no-img span {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+    }
+
+    /* ─── DISCOUNT BADGE ─── */
+    .discount-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: var(--red);
+        color: #fff;
+        padding: 3px 10px;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        font-weight: 400;
+    }
+
+    /* ─── STOCK BADGE ─── */
+    .stock-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: rgba(0,0,0,0.8);
+        color: var(--muted);
+        padding: 3px 8px;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        border: 1px solid var(--border);
+    }
+
+    .stock-badge.in-stock { color: var(--green); border-color: var(--green); }
+    .stock-badge.low-stock { color: var(--gold); border-color: var(--gold); }
+    .stock-badge.out-stock { color: var(--red); border-color: var(--red); }
+
+    /* ─── CARD BODY ─── */
+    .card-body {
+        padding: 1.25rem;
+    }
+
+    .card-name {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.1rem;
+        font-weight: 400;
+        letter-spacing: 0.05em;
+        color: var(--white);
+        margin-bottom: 0.4rem;
+        line-height: 1.2;
+    }
+
+    .card-desc {
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-bottom: 1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* ─── PRICE ─── */
+    .price-block {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .price-original {
+        font-size: 12px;
+        color: var(--muted);
+        text-decoration: line-through;
+        text-decoration-color: var(--red);
+        text-decoration-thickness: 1px;
+    }
+
+    .price-discounted {
+        font-size: 1rem;
+        color: var(--gold);
+        font-family: 'Cormorant Garamond', serif;
+        font-weight: 600;
+    }
+
+    .price-regular {
+        font-size: 1rem;
+        color: var(--white);
+        font-family: 'Cormorant Garamond', serif;
+        font-weight: 400;
+    }
+
+    .price-save {
+        font-size: 10px;
+        color: var(--green);
+        letter-spacing: 0.05em;
+        margin-top: 0.2rem;
+        width: 100%;
+    }
+
+    /* ─── EMPTY STATE ─── */
+    .empty-state {
+        grid-column: 1 / -1;
+        padding: 5rem 2rem;
+        text-align: center;
+        border: 1px dashed var(--border);
+    }
+
+    .empty-state h3 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2rem;
+        font-weight: 300;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--border);
+        font-size: 11px;
+        letter-spacing: 0.15em;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+        .layout { grid-template-columns: 1fr; }
+        .form-panel { position: static; }
+    }
+
+    @media (max-width: 600px) {
+        main { padding: 2rem 1.25rem 4rem; }
+        nav { padding: 0 1.25rem; }
+        .clothes-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>New <em>Arrival</em></h1>
+        <p style="color:var(--muted); font-size:11px; letter-spacing:0.2em; text-transform:uppercase; margin-top:0.5rem;">Add items to your collection</p>
+    </div>
+    <div class="subtitle">{{ clothes|length }} item{{ clothes|length|pluralize }} in catalog</div>
+</div>
+
+<div class="layout">
+
+    <!-- ─── UPLOAD FORM ─── -->
+    <aside class="form-panel">
+        <div class="form-panel-title">Upload Item</div>
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+            {% csrf_token %}
+
+            <div class="field">
+                <label>Item Name</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                    {% for err in form.name.errors %}<p class="error-msg">{{ err }}</p>{% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="field">
+                <label>Description</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    {% for err in form.description.errors %}<p class="error-msg">{{ err }}</p>{% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="field">
+                <label>Price ($)</label>
+                {{ form.price }}
+                {% if form.price.errors %}
+                    {% for err in form.price.errors %}<p class="error-msg">{{ err }}</p>{% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="field">
+                <label>Discount (%)</label>
+                {{ form.discount }}
+                {% if form.discount.errors %}
+                    {% for err in form.discount.errors %}<p class="error-msg">{{ err }}</p>{% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="field">
+                <label>Stock Quantity</label>
+                {{ form.stock }}
+                {% if form.stock.errors %}
+                    {% for err in form.stock.errors %}<p class="error-msg">{{ err }}</p>{% endfor %}
+                {% endif %}
+            </div>
+
+            <!-- IMAGE UPLOAD -->
+            <div class="field">
+                <label>Product Image</label>
+                <div class="upload-zone" id="uploadZone">
+                    {{ form.image }}
+                    <span class="upload-icon">↑</span>
+                    <p><strong>Click to upload</strong> or drag & drop</p>
+                    <p style="margin-top:0.25rem; font-size:10px;">JPG, PNG, WEBP — max 5MB</p>
+                </div>
+                <img class="preview-img" id="previewImg" src="#" alt="Preview">
+                {% if form.image.errors %}
+                    {% for err in form.image.errors %}<p class="error-msg">{{ err }}</p>{% endfor %}
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-submit">Add to Catalog →</button>
+        </form>
+    </aside>
+
+    <!-- ─── CATALOG ─── -->
+    <section>
+        <div class="catalog-header">
+            <h2 class="catalog-title">Catalog</h2>
+            <span class="catalog-count">{{ clothes|length }} piece{{ clothes|length|pluralize }}</span>
+        </div>
+
+        <div class="clothes-grid">
+            {% for item in clothes %}
+            <div class="cloth-card">
+                <div class="card-img-wrap">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                    {% else %}
+                        <div class="no-img">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                <circle cx="8.5" cy="8.5" r="1.5"/>
+                                <polyline points="21 15 16 10 5 21"/>
+                            </svg>
+                            <span>No image</span>
+                        </div>
+                    {% endif %}
+
+                    {% if item.discount > 0 %}
+                        <div class="discount-badge">−{{ item.discount }}%</div>
+                    {% endif %}
+
+                    <div class="stock-badge
+                        {% if item.stock == 0 %}out-stock
+                        {% elif item.stock <= 5 %}low-stock
+                        {% else %}in-stock{% endif %}">
+                        {% if item.stock == 0 %}sold out
+                        {% elif item.stock <= 5 %}{{ item.stock }} left
+                        {% else %}{{ item.stock }} in stock{% endif %}
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="card-name">{{ item.name }}</div>
+                    {% if item.description %}
+                        <div class="card-desc">{{ item.description }}</div>
+                    {% endif %}
+
+                    <div class="price-block">
+                        {% if item.discount > 0 %}
+                            <span class="price-original">${{ item.price }}</span>
+                            <span class="price-discounted">${{ item.get_discounted_price }}</span>
+                            <span class="price-save">
+                                You save ${% widthratio item.discount 100 item.price %}
+                            </span>
+                        {% else %}
+                            <span class="price-regular">${{ item.price }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <h3>No items yet</h3>
+                <p>Upload your first piece using the form</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /* ─── Style Django form fields ─── */
+    document.querySelectorAll('input[type=text], input[type=number], textarea').forEach(el => {
+        el.style.cssText = `
+            width:100%; background:var(--deep); border:1px solid var(--border);
+            color:var(--white); padding:0.75rem 1rem; font-family:'DM Mono',monospace;
+            font-size:13px; outline:none; transition:border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance:none;
+        `;
+        el.addEventListener('focus', () => {
+            el.style.borderColor = 'var(--gold)';
+            el.style.boxShadow = '0 0 0 3px var(--gold-dim)';
+        });
+        el.addEventListener('blur', () => {
+            el.style.borderColor = 'var(--border)';
+            el.style.boxShadow = 'none';
+        });
+    });
+
+    /* ─── Image preview ─── */
+    const fileInput = document.querySelector('input[type="file"]');
+    const previewImg = document.getElementById('previewImg');
+    const uploadZone = document.getElementById('uploadZone');
+    const uploadIcon = uploadZone.querySelector('.upload-icon');
+    const uploadTexts = uploadZone.querySelectorAll('p');
+
+    fileInput.addEventListener('change', function () {
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                previewImg.src = e.target.result;
+                previewImg.style.display = 'block';
+                uploadIcon.textContent = '✓';
+                uploadIcon.style.color = 'var(--green)';
+                uploadTexts[0].innerHTML = '<strong>' + this.files[0].name + '</strong>';
+                uploadTexts[1] && (uploadTexts[1].textContent = (this.files[0].size / 1024).toFixed(0) + ' KB');
+            };
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+
+    /* ─── Drag and drop ─── */
+    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', e => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            fileInput.dispatchEvent(new Event('change'));
+        }
+    });
+
+    /* ─── Stagger cards ─── */
+    document.querySelectorAll('.cloth-card').forEach((card, i) => {
+        card.style.animationDelay = (i * 0.07) + 's';
+    });
+</script>
+{% endblock %}
